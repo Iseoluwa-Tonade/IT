@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Yoruba Wedding Planner: Lagos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Visualization & Content Choices:
+        - Report Info: Section 1 (Understanding Journey) -> Goal: Inform -> Presentation: Text, Lists -> Interaction: Navigational -> Justification: Foundational concepts -> Library: HTML/Tailwind.
+        - Report Info: Sections 2-6 (Planning Phases, Wedding Day, Post-Wedding) -> Goal: Inform, Guide -> Presentation: Text, HTML Tables (timelines, Eru Iyawo, vendor Qs) -> Interaction: Tab navigation, Interactive Checklists (JS), Expandable sections (JS) -> Justification: Organizes dense info, actionable -> Library: HTML/Tailwind, JS.
+        - Report Info: Appendix A1 (Comprehensive Checklist) -> Goal: Organize, Track -> Presentation: Interactive HTML checklist -> Interaction: Check/uncheck items (JS) -> Justification: Usable checklist -> Library: HTML/Tailwind, JS.
+        - Report Info: Appendix A2 (Eru Iyawo) -> Goal: Inform, Detail -> Presentation: Detailed list -> Interaction: Reading -> Justification: Clear cultural info -> Library: HTML/Tailwind.
+        - Report Info: Appendix A3 (Sample Budget) -> Goal: Inform, Illustrate -> Presentation: HTML table, Chart.js Pie Chart (estimated cost distribution) -> Interaction: View chart -> Justification: Visualizes budget breakdown -> Library: HTML/Tailwind, Chart.js.
+        - Report Info: Appendix A4 (Vendor Questions) -> Goal: Guide, Prepare -> Presentation: Expandable lists -> Interaction: Expand/collapse (JS) -> Justification: Readability -> Library: HTML/Tailwind, JS.
+        - Report Info: Timelines (Sec 5, Tables 5.1.A, 5.2.A) -> Goal: Inform, Schedule -> Presentation: HTML tables -> Interaction: Reading -> Justification: Clear event flow -> Library: HTML/Tailwind.
+        - Report Info: Other Appendix Tables (Aso Ebi, Vendor Shortlist, etc.) -> Goal: Organize (templates) -> Presentation: HTML tables -> Interaction: Viewing templates -> Justification: Provides report templates -> Library: HTML/Tailwind.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            border-color: #d97706; /* amber-600 */
+            color: #d97706; /* amber-600 */
+            background-color: #fffbeb; /* amber-50 */
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .checklist-item label:hover {
+            text-decoration: line-through;
+            cursor: pointer;
+        }
+        .checklist-item input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: #555;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #e5e7eb; /* gray-200 */
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f9fafb; /* gray-50 */
+        }
+        .expandable-title {
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background-color: #f3f4f6; /* gray-100 */
+            border-radius: 0.25rem;
+        }
+        .expandable-title:hover {
+            background-color: #e5e7eb; /* gray-200 */
+        }
+        .expandable-content {
+            display: none;
+            padding: 0.5rem;
+            border: 1px solid #e5e7eb; /* gray-200 */
+            border-top: none;
+            border-radius: 0 0 0.25rem 0.25rem;
+        }
+        .chart-container-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Tailwind max-w-2xl */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) { /* md breakpoint */
+            .chart-container-wrapper {
+                height: 350px;
+            }
+        }
+        h1, h2, h3, h4 { margin-bottom: 0.75rem; margin-top: 1rem; font-weight: 600; }
+        h1 { font-size: 2.25rem; color: #92400e; /* amber-800 */ }
+        h2 { font-size: 1.875rem; color: #b45309; /* amber-700 */ }
+        h3 { font-size: 1.5rem; color: #d97706; /* amber-600 */ }
+        h4 { font-size: 1.25rem; color: #0f766e; /* teal-700 */ }
+        p { margin-bottom: 0.5rem; line-height: 1.6; }
+        ul, ol { margin-left: 1.5rem; margin-bottom: 0.5rem; list-style-position: outside; }
+        li { margin-bottom: 0.25rem; }
+        .content-section {
+            padding: 1.5rem;
+            background-color: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-neutral-800">
+
+    <header class="bg-teal-700 text-white p-6 shadow-md">
+        <div class="container mx-auto text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-amber-50">Interactive Yoruba Wedding Planner: Lagos Edition</h1>
+            <p class="text-amber-100">Your Comprehensive Guide to a Joyous Celebration</p>
+        </div>
+    </header>
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap justify-center items-center py-2 space-x-1 md:space-x-2">
+                <button class="tab-button text-xs sm:text-sm md:text-base py-2 px-2 md:px-4 border-b-2 border-transparent hover:border-amber-500 hover:text-amber-600 font-medium rounded-t-md" onclick="openTab(event, 'tab-intro')">The Journey</button>
+                <button class="tab-button text-xs sm:text-sm md:text-base py-2 px-2 md:px-4 border-b-2 border-transparent hover:border-amber-500 hover:text-amber-600 font-medium rounded-t-md" onclick="openTab(event, 'tab-phase1')">Phase 1: Blueprint</button>
+                <button class="tab-button text-xs sm:text-sm md:text-base py-2 px-2 md:px-4 border-b-2 border-transparent hover:border-amber-500 hover:text-amber-600 font-medium rounded-t-md" onclick="openTab(event, 'tab-phase2')">Phase 2: Momentum</button>
+                <button class="tab-button text-xs sm:text-sm md:text-base py-2 px-2 md:px-4 border-b-2 border-transparent hover:border-amber-500 hover:text-amber-600 font-medium rounded-t-md" onclick="openTab(event, 'tab-phase3')">Phase 3: Crescendo</button>
+                <button class="tab-button text-xs sm:text-sm md:text-base py-2 px-2 md:px-4 border-b-2 border-transparent hover:border-amber-500 hover:text-amber-600 font-medium rounded-t-md" onclick="openTab(event, 'tab-phase4')">Phase 4: Celebration</button>
+                <button class="tab-button text-xs sm:text-sm md:text-base py-2 px-2 md:px-4 border-b-2 border-transparent hover:border-amber-500 hover:text-amber-600 font-medium rounded-t-md" onclick="openTab(event, 'tab-phase5')">Phase 5: Ever After</button>
+                <button class="tab-button text-xs sm:text-sm md:text-base py-2 px-2 md:px-4 border-b-2 border-transparent hover:border-amber-500 hover:text-amber-600 font-medium rounded-t-md" onclick="openTab(event, 'tab-tools')">Tools & Checklists</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-6">
+        <div id="tab-intro" class="tab-content content-section">
+            <h2>Section 1: The Foundation - Understanding Your Yoruba Wedding Journey</h2>
+            <p>Welcome to your interactive guide for planning a beautiful Yoruba wedding in Lagos! A Yoruba wedding is a vibrant tapestry woven with rich cultural traditions, deep family involvement, and joyous celebrations. It typically involves a series of interconnected events, each with its unique significance. Understanding these components is the first step in planning your memorable union. This section outlines the core pillars of the Yoruba wedding, the central role of family, and the importance of legal registration.</p>
+
+            <h3>1.1. The Three Pillars: Introduction, Engagement, and Wedding Ceremony</h3>
+            <p>The journey to a Yoruba marriage traditionally unfolds in distinct stages:</p>
+            <ul>
+                <li><strong>The Introduction (Ìṣíhùn / Mọ̀ọ́mì / Mọ̀ọ́njẹ́):</strong> This is the initial formal meeting between the two families. It signifies the groom's family's intent and allows both families to become acquainted, discuss the proposed union, and agree on the path forward. It is a crucial first step, laying the foundation for the marriage by fostering mutual respect and community bonding.</li>
+                <li><strong>The Traditional Engagement (Ìgbéyàwó / Ìdána):</strong> This is often considered the core traditional wedding ceremony. It is a vibrant and elaborate event filled with rituals, presentation of the Eru Iyawo (bride's list of gifts), prayers, music, and dancing. It is at this ceremony that the bride price is paid, and the bride is formally handed over to the groom's family. The term "Idana" can sometimes refer to the engagement ceremony itself or an earlier introduction meeting.</li>
+                <li><strong>The Wedding Ceremony (White Wedding/Nikkah) and Reception:</strong> Following the traditional engagement, many couples also have a religious ceremony (Church wedding or Nikkah for Muslims) and a formal wedding reception. The reception is typically a larger celebration with more guests, featuring food, music, dancing, and other modern wedding elements.</li>
+            </ul>
+            <p>The sequence and emphasis on each event can vary, but the engagement (Igbeyawo) is widely recognized as the most crucial and legally binding part of the traditional marriage rites. This multi-event structure means that planning often involves coordinating logistics for several distinct celebrations, which can span multiple days or be condensed. This understanding is pivotal for budgeting and timeline creation.</p>
+
+            <h3>1.2. The Uniting of Families: The Central Role of Kinship</h3>
+            <p>In Yoruba culture, marriage is profoundly viewed as a union not just between two individuals, but between their entire families and, by extension, their communities. This principle is evident from the very first interactions.</p>
+            <ul>
+                <li><strong>Family Involvement:</strong> Both nuclear and extended family members play active roles throughout the wedding process. Elders are particularly revered, offering guidance, presiding over ceremonies, and bestowing blessings. Their involvement underscores the communal nature of the marriage.</li>
+                <li><strong>Building Bonds:</strong> The ceremonies are designed to foster strong relationships between the two families. The exchange of gifts, shared meals, and collective participation in rituals all contribute to solidifying these new kinship ties. Early and open communication with both families is essential.</li>
+            </ul>
+
+            <h3>1.3. Beyond Tradition: Legal Marriage Registration in Lagos</h3>
+            <p>While the traditional engagement (Igbeyawo) is culturally recognized, it is also crucial to complete the statutory marriage registration to ensure legal recognition of your union by the Nigerian government.</p>
+            <ul>
+                <li><strong>Process:</strong> This involves applying at a government-approved marriage registry (e.g., Federal Marriage Registry in Ikoyi, Lagos, or a licensed Local Government registry). It includes submitting documents, a notice period, and a solemnization ceremony.</li>
+                <li><strong>eCITIBIZ Portal:</strong> Many aspects can be handled via the Ministry of Interior's eCITIBIZ portal.</li>
+                <li><strong>Importance:</strong> A statutory marriage certificate is essential for various legal and administrative purposes and should be integrated into your timeline.</li>
+            </ul>
+        </div>
+
+        <div id="tab-phase1" class="tab-content content-section">
+            <h2>Section 2: Phase 1 – The Blueprint: Initial Planning & Decisions (12-18+ Months Out)</h2>
+            <p>With a foundational understanding, this initial phase focuses on setting the stage. Decisions made here will shape the scale, style, and execution of your celebrations. Key activities include establishing your budget, selecting dates, drafting the guest list, planning the Introduction ceremony, assembling your core team, and initial considerations for the statutory marriage.</p>
+
+            <h3>2.1. Laying the Groundwork: Budget, Dates, and Initial Guest List</h3>
+            <h4>2.1.1. Establishing Your Wedding Budget</h4>
+            <p>This is a critical first step. Have an open discussion with your fiancé and involve both families, especially if they are contributing financially. Nigerian weddings in Lagos can range significantly in cost (₦2-3 million to ₦10 million+). Consider all potential costs: venue, catering, attire, Eru Iyawo, photo/video, decor, entertainment, statutory fees. Prioritize "must-haves" vs. "nice-to-haves." The "Owambe" factor (large, vibrant celebration) often influences priorities.</p>
+
+            <h4>2.1.2. Selecting Your Wedding Dates</h4>
+            <p>Consider the season in Lagos (dry season, Nov-Mar, often preferred). Coordinate with key family members. Decide if events will be on separate days or condensed. Clarity on which events constitute "the wedding" is vital.</p>
+
+            <h4>2.1.3. Drafting the Initial Guest List</h4>
+            <p>Start with an estimated number for budgeting. Involve both families. Categorize guests (immediate family, extended, friends, colleagues) for prioritization.</p>
+
+            <h3>2.2. The First Formal Step: The Introduction Ceremony (Ìṣíhùn / Mọ̀ọ́mì / Mọ̀ọ́njẹ́)</h3>
+            <p>This ceremony marks the formal beginning of marriage negotiations. This section details its purpose, key participants, a general sequence of events in Lagos, typical traditional attire, common gifts from the groom's family at this stage, and venue considerations.</p>
+            <h4>2.2.1. Purpose and Significance</h4>
+            <ul>
+                <li>Initial formal meeting of both families, signifying intent to marry.</li>
+                <li>Fosters mutual respect, community bonding, reinforces family unity.</li>
+                <li>Discussions about subsequent wedding steps occur.</li>
+            </ul>
+            <h4>2.2.2. Key Participants</h4>
+            <ul>
+                <li>Bride and Groom.</li>
+                <li>Parents and immediate family of both.</li>
+                <li>Extended family members.</li>
+                <li>Family elders and respected representatives.</li>
+            </ul>
+            <h4>2.2.3. Sequence of Events (Lagos Context)</h4>
+            <ol>
+                <li>Initial Family Discussions (timing, logistics).</li>
+                <li>Arrival of the Groom's Family (often with gifts).</li>
+                <li>Welcome by the Bride's Family (hospitality, food, drinks).</li>
+                <li>Formal Greetings & Introductions.</li>
+                <li>Stating Intentions & Presentation of Initial Gifts (kola nuts, drinks, fruits, yams, monetary tokens).</li>
+                <li>Discussion and Negotiation (next steps, engagement date, Eru Iyawo list).</li>
+                <li>Acceptance of Proposal by bride's family.</li>
+                <li>Prayers and Blessings by elders.</li>
+                <li>Refreshments and Mingling.</li>
+            </ol>
+            <h4>2.2.4. Traditional Attire</h4>
+            <p>Traditional Yoruba attire is encouraged (Agbada, Buba/Sokoto for men; Iro/Buba with Gele for women), often from Aso Oke or lace. Families might coordinate colors.</p>
+            <h4>2.2.5. Typical Gifts from Groom's Family (Informal Stage)</h4>
+            <p>Kola Nuts, Bitter Kola, Drinks (palm wine, bottled), Yams, Fruits, Honey, Monetary Tokens. Generally less extensive than the main Eru Iyawo.</p>
+            <h4>2.2.6. Venue</h4>
+            <p>Typically at the bride's family home or a neutral family compound.</p>
+
+            <h3>2.3. Assembling Your Core Team: Wedding Planner (Optional) & Key Family Liaisons</h3>
+            <h4>2.3.1. Deciding on a Wedding Planner</h4>
+            <p>A planner can be invaluable for a complex Yoruba wedding in Lagos. If hiring, engage them early. Look for experience with Yoruba traditions, good vendor networks, and organizational skills (e.g., Bisola Trendy Bee).</p>
+            <h4>2.3.2. Identifying Key Family Liaisons</h4>
+            <p>Appoint one trusted person from each family for inter-family communication.</p>
+
+            <h3>2.4. Statutory (Court) Marriage: Initial Considerations</h3>
+            <p>This section covers the timeline for the court wedding, researching registries in Lagos (e.g., Ikoyi), understanding the notice period (typically 21 days), gathering necessary documents, factoring in costs, and using the eCITIBIZ portal for federal registries.</p>
+            <h4>Key Considerations:</h4>
+            <ul>
+                <li><strong>Timeline:</strong> Decide when to have it (before, between, or after traditional events).</li>
+                <li><strong>Registry:</strong> Research options (Federal Marriage Registry, Ikoyi; Local Government registries).</li>
+                <li><strong>Notice Period:</strong> Usually 21 days (ordinary marriage) or 7 days (special marriage) after application. Marriage within 90 days of notice.</li>
+                <li><strong>Documentation (start gathering):</strong>
+                    <ul>
+                        <li>Birth certificates or age declaration.</li>
+                        <li>Passport photographs (bride and groom).</li>
+                        <li>Affidavit of Bachelorhood (for the groom).</li>
+                        <li>Affidavit of Spinsterhood (for the bride).</li>
+                        <li>Evidence of identity (e.g., National ID, Passport).</li>
+                        <li>Witnesses' details and identification (usually required on the day).</li>
+                        <li>If previously married, evidence of dissolution of that marriage.</li>
+                        <li>Parental consent if under 21.</li>
+                        <li>(For Special Marriage involving a non-Nigerian, additional documents like passport data page, visa, and potentially a letter of no impediment from their embassy may be needed).</li>
+                    </ul>
+                </li>
+                <li><strong>Cost:</strong> Factor in registry fees (e.g., ~₦21,000 for ordinary, ~₦35,000 for special at federal registries - subject to change). Certificate from licensed place of worship ~₦15,000.</li>
+                <li><strong>Booking:</strong> Use eCITIBIZ portal for federal registry applications, payments, scheduling.</li>
+            </ul>
+            <p class="italic text-sm">Note: Appendix A6 for a full list of statutory marriage documents was referenced in the source report but not provided. The list above is based on common requirements and details from section 2.4 of the report.</p>
+        </div>
+
+        <div id="tab-phase2" class="tab-content content-section">
+            <h2>Section 3: Phase 2 – Building Momentum: Vendor Selection & Core Arrangements (6-12 Months Out)</h2>
+            <p>This phase is about bringing your wedding vision to life by securing key elements and suppliers. Focus shifts to booking venues, selecting vendors who understand Yoruba traditions, managing Aso Ebi, and guest communication. Major vendors should be booked 9-12+ months out.</p>
+
+            <h3>3.1. Refining the Vision: Guest List Finalization, Aso Ebi, and Invitations</h3>
+            <h4>3.1.1. Finalizing the Guest List</h4>
+            <p>Finalize based on budget and venue capacity. Continue discussions with parents. Account for vendor meals. Avoid A/B lists if possible for Nigerian weddings.</p>
+            <h4>3.1.2. Planning and Ordering Aso Ebi (Family Cloth)</h4>
+            <p>Aso Ebi signifies unity. Select fabrics/colors aligning with your theme. Coordinate for different groups (bride's family, groom's family, friends). Source from reputable sellers and distribute with ample time for tailoring (3-6 months prior). Decide on financials (subsidized or guest purchase) and communicate clearly. This can be complex; a dedicated coordinator helps.</p>
+            <h4>3.1.3. Designing and Sending Invitations</h4>
+            <p><strong>Save-the-Dates:</strong> Mail 6-9 months ahead. <br>
+            <strong>Invitations:</strong> Send 6-8 weeks before. Include all details: names, dates, times, venues for all events, RSVP info, dress code (Aso Ebi/color of the day), wedding website.
+            <br>Lagos Printers: Eloquent Prints (Ikeja), Accuxel Prints & Design.
+            <br>Trends: Digital invites alongside printed. Bold colors, diverse silhouettes, intricate embellishments, architectural geles (e.g., #JP2025 wedding).</p>
+            <h4>3.1.4. Managing RSVPs</h4>
+            <p>Set RSVP deadline (3-4 weeks before). Track diligently. Follow up personally. Plan for unexpected guests (common in Lagos) if budget allows (5-10% extra catering/seating) or have a check-in system.</p>
+
+            <h3>3.2. Assembling Your A-Team: Selecting Your Lagos Wedding Vendors</h3>
+            <p>Prioritize vendors with experience in Yoruba traditional weddings. Research, check portfolios/reviews, consult, and get detailed contracts. If you have a planner, they'll lead this.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.1. Venues (Final Booking) <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Confirm and book for Introduction (if not home), Engagement, and Wedding/Reception. Consider guest count, budget, accessibility, ambiance.
+                        <br><strong>Lagos Venue Examples:</strong>
+                        <br><em>Beachfront:</em> La Campagne Tropicana, Landmark Beachfront, The Good Beach, Inagbe Grand Resort, Atican Beach Resort, Eko Hotels (Oceanfront), Sencillo Beach House.
+                        <br><em>Event Centres:</em> The Monarch Event Centre (Lekki).
+                        <br>See Appendix A4 for questions to ask venues (capacity, cost, catering policies, power backup).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.2. Caterers (Yoruba Traditional & Continental) <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Food is a centerpiece. Menu must feature Yoruba dishes (Amala/Ewedu/Gbegiri, Ofada, Jollof, Iyan, Efo Riro, Egusi, small chops). Continental options are good too.
+                        <br><strong>Lagos Caterer Examples:</strong> Ile Iyan by PODs, The Eventful Chef, Seyikeyz Catering, Ogees Cuisine, Astoria Caterers, OfadaBoy, Chef Fregz, The Wedding Guru Catering, Divine Caterer Nigeria, Yellow Chilli, RSVP Restaurant, NOK by Alara.
+                        <br>See Appendix A4 for questions (menu, experience, tasting, cost/head, dietary needs, serving style - buffet common).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.3. Attire Designers & Tailors <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p><strong>Yoruba Traditional Attire (Aso Oke, Agbada, Iro & Buba):</strong>
+                        <br><em>Aso Oke:</em> Handwoven fabric (Sanyan, Alaari, Etu). Sellers/Weavers: Royale Aso Oke, Debbee Fabrics, Aso Oke Redefine. TikTok for more.
+                        <br><em>Agbada (Groom):</em> AmDiddy, Grandeur Tailors, Oban Wears. TikTok for more.
+                        <br><em>Iro & Buba (Bride/Others):</em> Seamstress Lagos, Etsy, Alterations by Olaide.
+                        <br><strong>Bridal Gowns (White Wedding):</strong> High-end: Veekee James, Tubo, Emagine. Shops: Yes I Do Bridal, Michi Gabbi, Complete Bridals, etc. (full list in report).
+                        <br>See Appendix A4 for questions (portfolio, experience, fabric sourcing, lead times, fittings, cost).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.4. Alaga Iduro & Alaga Ijoko <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Traditional Masters of Ceremony for the engagement. Guide proceedings with songs, prayers, proverbs, banter. Alaga Iduro (groom's family), Alaga Ijoko (bride's family).
+                        <br><strong>Selection:</strong> Deep Yoruba culture knowledge, oratory skills, humor, ability to engage, manage flow.
+                        <br><strong>Lagos Alaga Examples:</strong> TokoTaya Engagement Services. TikTok for many others (The Sabi Alaga, Alagasavvy, etc.).
+                        <br>See Appendix A4 for questions (experience, family customs, style, Eru Iyawo handling, fees).</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.5. Photographers & Videographers <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Essential for capturing memories of all ceremonies.
+                        <br><strong>Lagos Examples:</strong> Tonydoo Visuals, Omotayo David, Cameraboss, The ALMIGHTY'S STUDIOS. Cinematic Videographers: Lanre Esho Films, Lolak Films, Bobby Shaq Films. Upwork freelancers. TikTok for more.
+                        <br>See Appendix A4 for questions (style, Yoruba wedding experience, packages, coverage hours, deliverables, turnaround).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.6. MCs (Reception) & DJs/Live Bands <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p><strong>MCs (Reception):</strong> Guide event flow, entertain. Examples: MC Ajele, MC Fish, Dr Shogo.
+                        <br><strong>DJs/Live Bands:</strong> Music is key. Yoruba weddings often feature Juju, Fuji, Highlife, or DJs mixing with Afrobeat/contemporary.
+                        <br>See Appendix A4 for questions (experience, style, crowd engagement, music library, fees).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.7. Decorators <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Transform venues to reflect theme, colors, cultural elements.
+                        <br><strong>Lagos Examples:</strong> 360Eventee. Pinterest for ideas.
+                        <br>See Appendix A4 for questions (portfolio, cultural symbol understanding, packages, site visits, setup/teardown logistics, costs).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.8. Wedding Cake Bakers <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Engagement cake (akara oyinbo) is significant. Reception cake often larger.
+                        <br><strong>Design/Flavors:</strong> Engagement cake can incorporate cultural elements (talking drum, calabash). Popular Lagos flavors: vanilla, chocolate, red velvet, lemon, fruit cake. Trends: naked cakes, geode, watercolor, floral.
+                        <br><strong>Lagos Example:</strong> Sweetees Bakehouse.
+                        <br>See Appendix A4 for questions (portfolio, flavors, tasting, design ideas, pricing, delivery/setup).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.9. Traditional Entertainers <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Highly recommended for cultural richness.
+                        <br><strong>Yoruba Talking Drummers (Gangan):</strong> Essential for authentic engagement. Communicate via rhythm, praise, greet. Hire: Ayan De First & Oduduwa Talking Drummers, Ìràwọ̀ Olúwakẹmi Fáḿùgbódé (DJ Ìràwọ̀).
+                        <br><strong>Oriki Chanters (Praise Poets):</strong> Recite poetic praises of lineage. Hire: `Beriola` on TikTok.
+                        <br><strong>Cultural Dance Troupes:</strong> Perform Yoruba dances (Bata, Dundun). Lagos State Council for Arts and Culture may be a resource. Eyo festival masquerades sometimes incorporated.
+                        <br>See Appendix A4 for questions (experience, repertoire, performance length, costumes, technical needs, fees).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.10. Wedding Souvenirs/Favors <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Tokens of appreciation. Practical items preferred (small edibles, soaps, coasters, mini champagne, handmade items). Avoid purely decorative or overly personalized.
+                        <br><strong>Lagos Providers:</strong> SincerelyYours, Eritville Gift Company, 360Eventee.
+                        <br>See Appendix A4 for questions (product range, customization, bulk pricing, minimum orders, delivery).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.11. Security Services <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>Important for large Lagos weddings (crowd control, access, safety).
+                        <br><strong>Lagos Companies:</strong> Halogen Security, ASA Security, KingsGuard, Bemil, G4S, EventWatch, Richway Security.
+                        <br>See Appendix A4 for questions (experience, guard numbers, services, attire, emergency protocols, cost).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="expandable-title" onclick="toggleExpandable(this)">3.2.12. Transportation Services <span>▼</span></h4>
+                    <div class="expandable-content">
+                        <p>For couple (luxury cars), bridal party, key family, guest shuttles.
+                        <br><strong>Lagos Providers:</strong> Richway Ride, Nairaxi, Drive Care Logistics, EMC3 Nigeria.
+                        <br>See Appendix A4 for questions (fleet options, availability, pricing, chauffeur services, insurance, contingency plans).</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>3.3. Adornment and Appearance: Traditional and Contemporary Attire</h3>
+            <p>(Order 3-6 months out, fittings start 1-3 months out)</p>
+            <h4>3.3.1. Couple's Traditional Engagement Attire</h4>
+            <p>Finalize Aso Oke designs/colors. Groom: Agbada, Fila. Bride: Iro, Buba, Gele, Ipele. Select accessories (coral beads for bride).</p>
+            <h4>3.3.2. Wedding Party Attire (Aso Ebi)</h4>
+            <p>Ensure fabrics distributed. Remind of tailoring deadlines. Coordinate Gele tying services.</p>
+            <h4>3.3.3. (Optional) White Wedding Attire</h4>
+            <p>Bride's Gown & Accessories: Finalize shopping (ideally start 9-12 months out).<br>
+            Groom's Suit/Tuxedo & Accessories: Select and order.</p>
+            <h4>3.3.4. Hair and Makeup</h4>
+            <p>Book MUA and hairstylist well in advance. Schedule trials 2-3 months before for both traditional and white wedding looks.</p>
+        </div>
+
+        <div id="tab-phase3" class="tab-content content-section">
+            <h2>Section 4: Phase 3 – The Crescendo: Final Preparations (1 Week - 2 Months Out)</h2>
+            <p>As wedding dates draw near, this phase is about meticulous follow-ups, finalizing logistical and ceremonial details, and ensuring every element is perfectly in place. Attention to vendor confirmation and Eru Iyawo finalization is key. The "cash economy" of traditional ceremonies also needs careful preparation.</p>
+
+            <h3>4.1. Orchestrating Perfection: Finalizing Vendor Details and Timelines (2 Months - 4 Weeks Out)</h3>
+            <h4>4.1.1. Confirm All Vendor Bookings</h4>
+            <p>Reconfirm all details (dates, times, locations, services, final payments) with EVERY vendor. Ensure signed contracts.</p>
+            <h4>4.1.2. Finalize Guest Count & Seating Arrangements</h4>
+            <p>Provide final headcount to caterer/venue. Develop detailed seating plan for reception (and key family tables at engagement).</p>
+            <h4>4.1.3. Create Detailed Wedding Day Timelines</h4>
+            <p>Develop minute-by-minute timelines for Engagement and Wedding/Reception. Share with planner, vendors, wedding party, key family.</p>
+            <h4>4.1.4. Plan Rehearsals (if applicable)</h4>
+            <p>Schedule for church ceremony or complex reception entrances (week of wedding). Book rehearsal dinner location if hosting.</p>
+            <h4>4.1.5. Eru Iyawo Finalization</h4>
+            <p>Cross-check every item. Ensure all procured, beautifully wrapped/packaged. Assign reliable individuals for transport.</p>
+            <h4>4.1.6. Engagement Letter</h4>
+            <p>Proposal letter (groom's family) and acceptance letter (bride's family) should be ready for formal reading.</p>
+            <h4>4.1.7. Cash Management</h4>
+            <p>Prepare cash in labeled envelopes for numerous symbolic traditional fees (Owo Ikanlekun, Owo Iya Gbo, etc.). Arrange trusted individuals to collect "sprayed" money.</p>
+            <h4>4.1.8. Transportation & Accommodation Logistics</h4>
+            <p>Confirm accommodation for out-of-town guests. Finalize transport for couple, wedding party, key family. Confirm pickup times/locations.</p>
+            <h4>4.1.9. Security Briefing</h4>
+            <p>Meet with security team. Walk through venue(s), discuss timelines, guest flow, access control, VIPs, emergency protocols.</p>
+
+            <h3>4.2. The Final Touches: Attire Fittings, Ceremonial Items, and Program (4 Weeks - 1 Week Out)</h3>
+            <h4>4.2.1. Final Attire Fittings</h4>
+            <p>Attend final fittings for all wedding attire. Ensure perfect alterations. Collect and store carefully. Dry clean if needed.</p>
+            <h4>4.2.2. Wedding Rings</h4>
+            <p>Ensure rings are ready, picked up, correct size. Keep safe.</p>
+            <h4>4.2.3. Prepare Wedding Program/Order of Service</h4>
+            <p>Finalize content (sequence of events, key names, thanks, cultural explanations). Print or finalize digital versions.</p>
+            <h4>4.2.4. Pack Bridal Emergency Kit</h4>
+            <p>Essentials: pain relievers, antacids, band-aids, sewing kit, safety pins, fashion tape, makeup, tissues, wipes, mints, snack, water.</p>
+            <h4>4.2.5. Confirm Personal Vows (if applicable for white wedding)</h4>
+            <p>Finalize and practice reading.</p>
+            <h4>4.2.6. Final Beauty Treatments</h4>
+            <p>Facials, manicures, pedicures. Avoid harsh treatments close to the day.</p>
+            <h4>4.2.7. Delegate Day-Of Tasks</h4>
+            <p>Appoint a reliable, organized, assertive friend/family member as point person for vendors and issues if no day-of coordinator. Provide them with vendor contacts, timelines, final payment envelopes.</p>
+            <h4>4.2.8. Rest and Relax</h4>
+            <p>Prioritize rest, hydration, good food. Delegate last-minute errands. De-stress.</p>
+        </div>
+
+        <div id="tab-phase4" class="tab-content content-section">
+            <h2>Section 5: Phase 4 – The Celebration: Your Wedding Day(s) in Lagos</h2>
+            <p>This is the culmination of all your planning. Meticulous execution of timelines is key. The Yoruba traditional engagement (Igbeyawo) is highly interactive and participatory, making the choice of Alagas, MCs, and entertainers critical.</p>
+
+            <h3>5.1. The Traditional Wedding Day (Engagement/Igbeyawo): A Symphony of Culture and Joy</h3>
+            <p>The Yoruba traditional engagement (Igbeyawo) is often the primary wedding ceremony, rich with protocols and lively interactions.</p>
+            <h4>5.1.1. Morning Preparations</h4>
+            <ul>
+                <li><strong>Attire and Grooming:</strong> Bride (Aso Oke: Iro, Buba, Gele, Ipele, traditional beads/jewelry) and Groom (Agbada, Sokoto, Buba, Fila from Aso Oke/rich fabric) get ready. Hair/makeup for bride.</li>
+                <li><strong>Photography/Videography:</strong> Capture getting-ready moments.</li>
+                <li><strong>Eru Iyawo:</strong> Ensure all items are at venue, arranged, ready.</li>
+                <li><strong>Nourishment:</strong> Good breakfast for couple and key participants.</li>
+                <li><strong>Early Family Deliberations:</strong> Elders may meet briefly to finalize outstanding traditional protocols.</li>
+            </ul>
+
+            <h4>5.1.2. Sample Program / Order of Events for Yoruba Traditional Engagement in Lagos</h4>
+            <p>Orchestrated by Alaga Iduro (groom's MC) and Alaga Ijoko (bride's MC). The following is a general sequence (refer to Table 5.1.A in the main report for a detailed template):</p>
+            <ol>
+                <li>Guests Arrival & Seating (10:00 AM - 10:30 AM)</li>
+                <li><strong>Arrival of Groom's Family & Welcome</strong> (10:30 AM - 11:00 AM) - Alaga Ijoko welcomes, playful banter, entrance fees (Owo Ikanlekun).</li>
+                <li><strong>Presentation & Reading of Proposal Letter; Acceptance Letter</strong> (11:00 AM - 11:20 AM) - Formal request and acceptance.</li>
+                <li><strong>Arrival of Groom & Groomsmen (Ìgbàlé Oko & Prostrations - Ìdọ̀bálẹ̀)</strong> (11:20 AM - 11:50 AM) - Groom/friends dance in, prostrate to bride's family, then his own.</li>
+                <li><strong>Arrival of Bride & Bridesmaids/Aso Ebi Girls (Ìgbàlé Iyawo)</strong> (11:50 AM - 12:20 PM) - Bride dances in, veiled.</li>
+                <li><strong>Bride's Respects to Parents & In-laws; Unveiling</strong> (12:20 PM - 12:40 PM) - Bride kneels to parents for blessings. Groom may pay to unveil.</li>
+                <li><strong>Joining the Groom; Placing of Fila (Groom's Cap)</strong> (12:40 PM - 1:00 PM) - Bride joins groom, places his Fila, signifying acceptance.</li>
+                <li><strong>Prayers for the Couple</strong> (1:00 PM - 1:15 PM) - By elders/religious leader.</li>
+                <li><strong>Presentation and Acceptance of Eru Iyawo (Engagement Gifts)</strong> (1:15 PM - 1:45 PM) - Groom's family presents gifts, bride's family accepts after Alaga Ijoko's inspection.</li>
+                <li><strong>Bride Chooses Gift (Bible/Quran with Ring); Ring Exchange</strong> (1:45 PM - 2:00 PM) - Bride selects symbolic gift containing ring. Couple exchanges rings.</li>
+                <li><strong>Collection of Bride Price (Owo Ori) and other traditional dues</strong> (2:00 PM - 2:20 PM).</li>
+                <li><strong>Cutting of the Engagement Cake (Akara Oyinbo)</strong> (2:20 PM - 2:35 PM) - Symbolic cutting and feeding.</li>
+                <li><strong>Couple's First Dance (Traditional) & Spraying of Money</strong> (2:35 PM - 3:00 PM).</li>
+                <li><strong>Words of Advice & Blessings from Parents & Elders</strong> (3:00 PM - 3:15 PM).</li>
+                <li><strong>Formal Handing Over of the Bride</strong> (3:15 PM - 3:30 PM) - Bride given to groom's family.</li>
+                <li><strong>Vote of Thanks by Groom's Family</strong> (3:30 PM - 3:40 PM).</li>
+                <li><strong>Closing Prayers</strong> (3:40 PM - 3:45 PM).</li>
+                <li><strong>Feasting, Music, Dancing, and Merriment (Ìjẹ́yẹ)</strong> (3:45 PM onwards).</li>
+            </ol>
+
+            <h4>5.1.3. Key Cultural Etiquette for Participants & Guests</h4>
+            <ul>
+                <li><strong>Dress Code:</strong> Aso Ebi or color of the day. Modest, respectful attire.</li>
+                <li><strong>Punctuality:</strong> Key participants strive for it. Guests aim for on-time arrival.</li>
+                <li><strong>Respect for Elders:</strong> Appropriate Yoruba salutations (kneeling/prostrating/bowing).</li>
+                <li><strong>Participation:</strong> Engage respectfully (songs, responses). Avoid loud side talks during rites.</li>
+                <li><strong>Spraying Money:</strong> Done gracefully on forehead/shoulders or gently tossed.</li>
+                <li><strong>Gift Giving:</strong> At designated table or as guided.</li>
+                <li><strong>Conduct:</strong> Celebratory but respectful. Heed Alagas' guidance.</li>
+            </ul>
+
+            <h3>5.2. (Optional) The White Wedding / Religious Ceremony & Reception Day</h3>
+            <p>Many couples follow with a "white wedding" (church) or Nikkah (Islamic), often on a separate day, then a larger reception.</p>
+            <h4>5.2.1. Morning Preparations</h4>
+            <p>Similar to traditional day: hair, makeup, bridal gown/suit. Photos.</p>
+            <h4>5.2.2. Ceremony (Church/Mosque/Other)</h4>
+            <p>Follows specific religious/civil rites: processional, vows, rings, sermon, prayers, register signing, recessional.</p>
+            <h4>5.2.3. Reception Program / Order of Events</h4>
+            <p>Managed by professional MC. General flow (refer to Table 5.2.A in report for template):</p>
+            <ol>
+                <li>Guests Arrival, Cocktail Hour (4:00 PM - 5:00 PM)</li>
+                <li>Arrival of Wedding Party & Couple's Grand Entrance (5:00 PM - 5:15 PM)</li>
+                <li>Opening Prayer (5:15 PM - 5:20 PM)</li>
+                <li>Chairman's Opening Remarks (5:20 PM - 5:30 PM)</li>
+                <li>Cutting of the Wedding Cake (5:30 PM - 5:45 PM)</li>
+                <li>Couple's First Dance (5:45 PM - 6:00 PM)</li>
+                <li>Meal Service (Buffet/Plated) (6:00 PM - 7:00 PM)</li>
+                <li>Toasts & Speeches (Best Man, Maid of Honor, Parents, Couple) (7:00 PM - 7:45 PM)</li>
+                <li>Father-Daughter / Mother-Son Dances (Optional) (7:45 PM - 8:00 PM)</li>
+                <li>Entertainment (Games, Cultural Dances) (8:00 PM - 8:30 PM)</li>
+                <li>Bouquet Toss / Garter Toss (Optional) (8:30 PM - 8:45 PM)</li>
+                <li>Open Dance Floor (8:45 PM - 10:45 PM)</li>
+                <li>Vote of Thanks by Couple (10:45 PM - 10:55 PM)</li>
+                <li>Closing Prayer (10:55 PM - 11:00 PM)</li>
+                <li>Departure of Couple (Optional Grand Exit) (11:00 PM)</li>
+            </ol>
+            <h4>5.2.4. Food & Drinks</h4>
+            <p>Agreed menu (Nigerian/continental mix). Drinks service as planned.</p>
+            <h4>5.2.5. Entertainment</h4>
+            <p>MC hosts, DJ/live band for music, other booked entertainers.</p>
+
+            <h3>5.3. Embracing Modernity: Contemporary Trends in Lagos Yoruba Weddings</h3>
+            <ul>
+                <li><strong>Single Alaga:</strong> For simplicity/cost, one Alaga may represent both families.</li>
+                <li><strong>Aso Ebi Evolution:</strong> More diversity in styles, colors, individual expression. Bold palettes, diverse silhouettes, embellishments, architectural geles.</li>
+                <li><strong>Pre-wedding Photoshoots:</strong> Standard, creative themes/locations.</li>
+                <li><strong>Destination Elements & Theming:</strong> Themes or unique venues (beachfront).</li>
+                <li><strong>Technology Integration:</strong> Wedding websites, digital invites/RSVPs, live streaming.</li>
+                <li><strong>Entertainment Fusion:</strong> DJs blend contemporary/traditional. Modern interpretations by live bands.</li>
+                <li><strong>Food and Drinks:</strong> Gourmet traditional dishes, dessert tables, signature cocktails, canapés.</li>
+                <li><strong>"Absential Weddings":</strong> Couples abroad represented by families.</li>
+                <li><strong>Wedding Hashtags:</strong> Standard for social media sharing.</li>
+            </ul>
+        </div>
+
+        <div id="tab-phase5" class="tab-content content-section">
+            <h2>Section 6: Phase 5 – Beyond the Vows: Post-Wedding Engagements</h2>
+            <p>Once celebrations conclude, several important tasks remain to wrap up your wedding journey smoothly. This includes post-wedding etiquette, managing gifts and memories, and settling into married life. The adoption of gift registries and social media sharing are contemporary aspects of this phase.</p>
+
+            <h3>6.1. Grace and Gratitude: Post-Wedding Etiquette and Tasks</h3>
+            <h4>6.1.1. Finalize Vendor Payments</h4>
+            <p>Promptly settle any outstanding balances with all vendors per contracts.</p>
+            <h4>6.1.2. Send Thank You Notes/Messages</h4>
+            <p>Crucial for acknowledging guests' presence and gifts. Aim for within three months. Personalize notes (mention gift, Aso Ebi effort). Physical cards traditional, digital acceptable for large lists. Nigerian warmth appreciated.</p>
+            <h4>6.1.3. Follow-up with Family and Friends</h4>
+            <p>Extend personal thanks to those who played significant roles or provided exceptional support.</p>
+            <h4>6.1.4. Return Rented Items</h4>
+            <p>Return decor, attire, equipment by agreed date and in good condition.</p>
+            <h4>6.1.5. Attire Preservation</h4>
+            <p>Professionally clean and store traditional Aso Oke, Agbada, bridal gown, etc.</p>
+            <h4>6.1.6. Collect Official Marriage Certificate</h4>
+            <p>Follow up from registry or licensed place of worship. For federal registries, apply via eCITIBIZ portal for collection. Clergy sends copy if married in licensed place of worship. CTC available if original lost.</p>
+
+            <h3>6.2. Cherishing the Moments: Managing Wedding Gifts, Photos, and Videos</h3>
+            <h4>6.2.1. Managing Wedding Gifts</h4>
+            <ul>
+                <li><strong>Collection and Transport:</strong> Safely collect gifts from venue(s) to home.</li>
+                <li><strong>Record Keeping:</strong> Detailed list of gifts and senders for thank you notes.</li>
+                <li><strong>Gift Registries in Lagos:</strong> Increasingly common (e.g., MyWishlistNG, SincerelyYours). Allow listing desired items, prevent duplicates, simplify for guests. Blends traditional support with modern convenience.</li>
+                <li><strong>Appropriate Gifts:</strong> Cash traditional and appreciated. Practical household items, traditional fabrics, personalized items also good. Avoid overly personal, cheap, re-gifted items, or alcohol (for some families).</li>
+            </ul>
+            <h4>6.2.2. Receiving and Sharing Wedding Photos & Videos</h4>
+            <ul>
+                <li><strong>Delivery:</strong> Confirm timeline with photographer/videographer (weeks to months).</li>
+                <li><strong>Formats:</strong> Photos (high-res digital files, online gallery). Videos (cinematic highlights, longer documentary edit, digital format).</li>
+                <li><strong>Sharing with Guests:</strong> Online photo galleries (Pic-Time, Pixieset, Google Photos). Social media (Instagram, Facebook) with wedding hashtag extensively used.</li>
+                <li><strong>Storage & Backup:</strong> Crucial. "3-2-1 backup rule" (3 copies, 2 media types, 1 off-site/cloud). External hard drives, cloud storage (Imagen Cloud Backup, pCloud, Dropbox).</li>
+            </ul>
+            <h4>6.2.3. Creating Wedding Albums</h4>
+            <p>Select favorite photos for physical albums (photographer's package or self-design). A treasured heirloom.</p>
+
+            <h3>6.3. The Journey Continues: Honeymoon and Settling into Married Life</h3>
+            <h4>6.3.1. Honeymoon</h4>
+            <p>Finalize travel arrangements (flights, accommodation, activities). Pack. Inform employers.</p>
+            <h4>6.3.2. Legal Name Changes (if applicable)</h4>
+            <p>Begin updating official documents (passport, driver's license, bank accounts).</p>
+            <h4>6.3.3. Setting up Your New Home</h4>
+            <p>Unpack and organize gifts. Enjoy setting up home together.</p>
+            <h4>6.3.4. Post-Wedding Financial Review</h4>
+            <p>Review final expenses against budget. Discuss and plan joint finances.</p>
+        </div>
+
+        <div id="tab-tools" class="tab-content content-section">
+            <h2>Section 7: Appendices (Detailed Resources for Your Planning)</h2>
+            <p>This section provides interactive tools and checklists derived from the appendices in your wedding planner report. These are designed to be practical aids throughout your Yoruba wedding journey in Lagos.</p>
+
+            <div class="space-y-6">
+                <div>
+                    <h3 class="expandable-title text-xl" onclick="toggleExpandable(this)">A1: Comprehensive Yoruba Wedding Planning Checklist (Timeline-Based) <span>▼</span></h3>
+                    <div class="expandable-content">
+                        <p>This checklist integrates tasks from 18+ months out down to post-wedding. Mark items as you complete them.</p>
+                        <div id="weddingChecklistContainer" class="space-y-2 mt-4"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="expandable-title text-xl" onclick="toggleExpandable(this)">A2: The Eru Iyawo (Engagement List) – Detailed with Symbolism <span>▼</span></h3>
+                    <div class="expandable-content">
+                        <p>This list details common items for the Eru Iyawo and their symbolism. It can be customized by the bride's family. Quantities like "42" are often symbolic and negotiable.</p>
+                        <ul class="list-disc pl-5 mt-4 space-y-1">
+                            <li><strong>Yams (Isu):</strong> Often 42 tubers. Symbolizes prosperity, fertility, hard work, groom's ability to provide.</li>
+                            <li><strong>Kola Nuts (Obi Abata):</strong> Often 42. For prayers, blessings, peace, prosperity; shared for unity. Must have multiple lobes.</li>
+                            <li><strong>Bitter Kola (Orogbo):</strong> Often 42. Symbolizes endurance, longevity, wards off evil.</li>
+                            <li><strong>Alligator Pepper (Atare):</strong> Often 42 pieces/pods. For prayers, blessings, protection; represents passion.</li>
+                            <li><strong>Honey (Oyin):</strong> 2 decanters/bottles. Symbolizes sweetness, love, happiness.</li>
+                            <li><strong>Sugar Cane/Pack of Sugar:</strong> Symbolizes sweetness and joy.</li>
+                            <li><strong>Salt (Iyo):</strong> Represents seasoning of life, preservation, purity.</li>
+                            <li><strong>Palm Oil (Epo Pupa):</strong> One keg. Symbolizes richness, healing, peace.</li>
+                            <li><strong>Groundnut Oil (Ororo):</strong> One keg. Modern addition, for nourishment.</li>
+                            <li><strong>Assorted Fruits:</strong> 2 baskets. Represents fertility, health, abundance.</li>
+                            <li><strong>Drinks:</strong> Crates of soft drinks, malt, water, non-alcoholic wine, juice. Symbolizes hospitality.</li>
+                            <li><strong>Palm Wine (Emu):</strong> One keg. Traditional drink for joy, celebration, unity.</li>
+                            <li><strong>Aadun (Peppered Corn Meal):</strong> One dish. Traditional sweet snack for joy.</li>
+                            <li><strong>Dried Fish (Eja Osan):</strong> Often 42 pieces. Symbolizes wealth, nourishment.</li>
+                            <li><strong>Bag of Rice:</strong> Staple food, sustenance, groom's readiness to provide.</li>
+                            <li><strong>Live Goat (sometimes):</strong> Symbolizes fertility, for feasting.</li>
+                            <li><strong>Umbrella:</strong> Groom's promise to protect/shelter bride.</li>
+                            <li><strong>Suitcase:</strong> Large, with clothes, shoes, handbags for bride (Aso Oke, Lace, Ankara, modern outfits). Groom's commitment to care for bride.</li>
+                            <li><strong>Jewelry:</strong> Gold necklace, beads, bangles, earrings. Symbolizes wealth, beauty, status, love.</li>
+                            <li><strong>Engagement Ring for Bride:</strong> Sign of love and commitment.</li>
+                            <li><strong>Bible (Christians) or Quran & Praying Items (Muslims):</strong> Spiritual foundation. Muslim items: praying mat, kettle, rosary, hijab, veil, tasbih.</li>
+                            <li><strong>Set of Dishes/Kitchen Utensils:</strong> Readiness to build a home, hospitality.</li>
+                            <li><strong>Perfumes and Toiletries (Optional):</strong> Personal care.</li>
+                            <li><strong>Cash Envelopes (Owo):</strong> Various traditional fees:
+                                <ul class="list-circle pl-5 mt-1">
+                                    <li><em>Owo Ori (Bride Price/Dowry):</em> Symbolic. Amount varies, often discussed. Some families return it.</li>
+                                    <li><em>Owo Ikanlekun (Entrance Fee)</em></li>
+                                    <li><em>Owo Iya Gbo (Mother's Consent Fee)</em></li>
+                                    <li><em>Owo Baba Gbo (Father's Consent Fee)</em></li>
+                                    <li><em>Owo Omo Ile Okunrin (For young men of bride’s family)</em></li>
+                                    <li><em>Owo Omo Ile Obinrin (For ladies/women of bride’s family)</em></li>
+                                    <li><em>Owo Iyawo Ile (For wives in bride’s family)</em></li>
+                                    <li><em>Owo Omo Ile (For children of the household)</em></li>
+                                    <li><em>Owo Ijoko Agba (For elders of bride’s family)</em></li>
+                                    <li><em>Owo Aeroplane/Isunwo Iyawo (Bride Transportation Fee)</em></li>
+                                    <li><em>Owo Isigba (Fee before opening engagement gifts)</em></li>
+                                    <li><em>Owo Isiju Iyawo (Bride Unveiling Fee)</em></li>
+                                    <li><em>Owo Alága ìjókòó (Fee for Bride's family MC)</em></li>
+                                    <li><em>Owo Letter Kika (Letter Reading Fee)</em></li>
+                                    <li><em>Owo Telephone (Fee to call bride out - playful)</em></li>
+                                </ul>
+                                (Note: Cash amounts often nominal, symbolic, subject to negotiation.)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="expandable-title text-xl" onclick="toggleExpandable(this)">A3: Sample Yoruba Wedding Budget (Lagos Context) <span>▼</span></h3>
+                    <div class="expandable-content">
+                        <p>This section provides a sample budget distribution and a visual chart. Actual costs will vary significantly. This is for illustrative purposes based on the report's sample figures.</p>
+                        <div class="chart-container-wrapper my-6">
+                            <canvas id="budgetPieChart"></canvas>
+                        </div>
+                        <p class="text-center text-sm italic">Note: The chart visualizes estimated cost distribution for major wedding segments based on sample data. Your actual budget will differ.</p>
+                        <div class="table-container mt-4">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Sub-Category</th>
+                                        <th>Estimated Cost (₦) Range from Report</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="budgetTableBody">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="expandable-title text-xl" onclick="toggleExpandable(this)">A4: Essential Questions for Your Wedding Vendors <span>▼</span></h3>
+                    <div class="expandable-content">
+                        <p>Tailor these questions to be Lagos-specific and Yoruba-tradition specific where applicable.</p>
+                        <div id="vendorQuestionsContainer" class="space-y-3 mt-4"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl">A5: Key Contacts and Resources for Lagos Weddings (Placeholder)</h3>
+                     <p>The source report mentioned an Appendix A5 for Key Contacts, but the content for A5 was not fully provided beyond a partial entry for the Federal Marriage Registry, Ikoyi. When you identify specific contacts (e.g., your chosen planner, key family liaisons, preferred vendors), you can list them here for quick reference.</p>
+                    <p><strong>Federal Marriage Registry, Ikoyi, Lagos (from report):</strong></p>
+                    <ul>
+                        <li>Address: Kingsway Rd, Ikoyi, Lagos, Nigeria.</li>
+                        <li>Phone (general eCITIBIZ): 0700 009 9999. (Specific Ikoyi number mentioned: 07066341913 - verify).</li>
+                    </ul>
+                </div>
+
+                 <div>
+                    <h3 class="expandable-title text-xl" onclick="toggleExpandable(this)">Other Planning Tables (Templates from Report) <span>▼</span></h3>
+                    <div class="expandable-content">
+                        <p>The following are HTML representations of planning table templates found in the report. You can use these as a basis for your own detailed tracking.</p>
+                        
+                        <h4 class="mt-4">Table 3.1.A: Aso Ebi Coordination Tracker</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Group</th>
+                                        <th>Fabric Choice (Type & Code)</th>
+                                        <th>Color(s)</th>
+                                        <th>Price per Yard (₦)</th>
+                                        <th>Quantity Needed (Yards)</th>
+                                        <th>Vendor/Supplier</th>
+                                        <th>Distribution Date</th>
+                                        <th>Tailoring Deadline</th>
+                                        <th>Contact Person</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Bride's Immediate Family</td><td>Premium Lace</td><td>Royal Blue</td><td>15,000</td><td>50</td><td>XYZ Fabrics</td><td>10-Mon-YYYY</td><td>10-Mon-YYYY</td><td>Aunt Funke</td><td>Gele sourced separately</td></tr>
+                                    <tr><td>Groom's Siblings</td><td>Aso Oke (Sanyan)</td><td>Beige/Gold</td><td>20,000</td><td>30</td><td>Iya Titi Aso Oke</td><td>15-Mon-YYYY</td><td>15-Mon-YYYY</td><td>Groom's Sister</td><td>For Agbada & Iro/Buba</td></tr>
+                                    <tr><td>Couple's Friends (Female)</td><td>Ankara Print</td><td>Teal/Orange</td><td>5,000</td><td>100</td><td>ABC Textiles</td><td>20-Mon-YYYY</td><td>20-Mon-YYYY</td><td>Maid of Honor</td><td>Discuss style options</td></tr>
+                                    <tr><td>Couple's Friends (Male)</td><td>Guinea Brocade</td><td>Cream</td><td>7,000</td><td>80</td><td>ABC Textiles</td><td>20-Mon-YYYY</td><td>20-Mon-YYYY</td><td>Best Man</td><td>For Senator style</td></tr>
+                                    <tr><td><em>Add more rows...</em></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h4 class="mt-6">Table 4.1.B: Eru Iyawo & Traditional Items Checklist</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Quantity Required</th>
+                                        <th>Procured (Y/N)</th>
+                                        <th>Wrapped/Packaged (Y/N)</th>
+                                        <th>Assigned to Transport (Name)</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Tubers of Yam (Isu)</td><td>42</td><td></td><td></td><td></td><td>Large, healthy yams</td></tr>
+                                    <tr><td>Kola Nuts (Obi Abata)</td><td>42 pieces</td><td></td><td></td><td></td><td>At least 4 lobes each</td></tr>
+                                    <tr><td>Bitter Kola (Orogbo)</td><td>42 pieces</td><td></td><td></td><td></td><td>Fresh</td></tr>
+                                    <tr><td>Alligator Pepper (Atare)</td><td>42 pods</td><td></td><td></td><td></td><td>Whole pods</td></tr>
+                                    <tr><td>Honey (Oyin)</td><td>2 Decanters</td><td></td><td></td><td></td><td>Pure, local honey</td></tr>
+                                    <tr><td>Suitcase with Bride's Items</td><td>1 Big</td><td></td><td></td><td></td><td>Contents list verified</td></tr>
+                                    <tr><td>Bible/Quran</td><td>1</td><td></td><td></td><td></td><td>Specific version</td></tr>
+                                    <tr><td>Engagement Ring(s)</td><td>1 set</td><td></td><td></td><td>Best Man</td><td>Held securely</td></tr>
+                                    <tr><td>Owo Ori (Bride Price)</td><td>Agreed Amount</td><td> (Cash)</td><td> (Ornate Envelope)</td><td>Groom's Father</td><td></td></tr>
+                                    <tr><td><em>List other Eru Iyawo items...</em></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                    <tr><td><em>List cash for specific fees...</em></td><td>Amount</td><td> (Cash)</td><td> (Labeled Envelopes)</td><td>Best Man/Groom's Father</td><td></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <h4 class="mt-6">Table 6.1.A: Post-Wedding Thank You Note Tracker</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Guest Name(s)</th>
+                                        <th>Gift Received</th>
+                                        <th>Date Gift Received</th>
+                                        <th>Thank You Note Sent (Date)</th>
+                                        <th>Method (Card/Digital/Verbal)</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Mr. & Mrs. Adebayo</td><td>Cash Gift (₦XX,XXX)</td><td>DD-MM-YYYY</td><td>DD-MM-YYYY</td><td>Handwritten Card</td><td>Mentioned presence cherished</td></tr>
+                                    <tr><td>Aunty Funke</td><td>Set of Cookware</td><td>DD-MM-YYYY</td><td>DD-MM-YYYY</td><td>WhatsApp + Call</td><td>Thanked for Aso Ebi coord.</td></tr>
+                                    <tr><td><em>Add more guests...</em></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-teal-800 text-amber-100 text-center p-4 mt-8">
+        <p>&copy; <span id="currentYear"></span> Yoruba Wedding Planner (Lagos Edition). Based on your comprehensive planning report.</p>
+        <p class="text-xs">Designed to assist your beautiful journey.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set current year in footer
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+            // Open the first tab by default
+            document.querySelector('.tab-button').click();
+            
+            // Populate checklist
+            populateChecklist();
+            // Populate budget table and chart
+            populateBudget();
+            // Populate vendor questions
+            populateVendorQuestions();
+        });
+
+        function openTab(event, tabName) {
+            var i, tabcontent, tabbuttons;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tabbuttons = document.getElementsByClassName("tab-button");
+            for (i = 0; i < tabbuttons.length; i++) {
+                tabbuttons[i].className = tabbuttons[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            event.currentTarget.className += " active";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleExpandable(element) {
+            const content = element.nextElementSibling;
+            const arrow = element.querySelector('span');
+            if (content.style.display === "block") {
+                content.style.display = "none";
+                arrow.textContent = '▼';
+            } else {
+                content.style.display = "block";
+                arrow.textContent = '▲';
+            }
+        }
+
+        const checklistData = [
+            {
+                category: "18-12 Months Before",
+                items: [
+                    "Announce engagement.",
+                    "Set overall wedding budget with families.",
+                    "Choose potential wedding dates/season.",
+                    "Draft initial guest list (estimate numbers for Introduction, Engagement, Reception).",
+                    "Research and decide on Wedding Planner (if using).",
+                    "Research and visit potential venues for all ceremonies.",
+                    "Begin discussions for Introduction Ceremony (Mọ̀ọ́mì Mọ̀ọ́njẹ́) with families.",
+                    "Start researching Yoruba traditional attire (Aso Oke, Agbada, Iro & Buba).",
+                    "Start researching statutory marriage requirements and timelines."
+                ]
+            },
+            {
+                category: "12-9 Months Before",
+                items: [
+                    "Finalize wedding dates for all events.",
+                    "Book venues for Engagement and Reception.",
+                    "Book Wedding Planner (if not done).",
+                    "Hire Photographer and Videographer.",
+                    "Hire Caterer(s) (consider tastings).",
+                    "Select and book Alaga Iduro and Alaga Ijoko.",
+                    "Shop for/commission Aso Oke for couple's engagement attire.",
+                    "Shop for bridal gown and groom's suit (if applicable for white wedding).",
+                    "Send out Save-the-Dates (if using).",
+                    "Finalize guest list numbers for Aso Ebi."
+                ]
+            },
+            {
+                category: "9-6 Months Before",
+                items: [
+                    "Plan and order Aso Ebi fabrics for families and wedding party.",
+                    "Book MC for reception.",
+                    "Book DJ/Live Band for reception.",
+                    "Book Decorator(s).",
+                    "Book Wedding Cake baker(s) (engagement and reception).",
+                    "Book traditional entertainers (Talking Drummers, Oriki Chanters, Dancers - optional).",
+                    "Start planning Eru Iyawo list with groom's family.",
+                    "Design wedding invitations.",
+                    "Book makeup artist and hairstylist.",
+                    "Arrange pre-wedding photoshoot.",
+                    "Plan honeymoon."
+                ]
+            },
+            {
+                category: "6-3 Months Before",
+                items: [
+                    "Distribute Aso Ebi fabrics to recipients with tailoring deadlines.",
+                    "Order wedding invitations and other stationery (programs, thank you cards).",
+                    "Purchase wedding rings.",
+                    "Finalize Eru Iyawo list and start procuring items.",
+                    "Order couple's traditional engagement attire (Agbada, Iro & Buba) if not Aso Oke.",
+                    "Schedule first fittings for all wedding attire.",
+                    "Book transportation for wedding day(s).",
+                    "Book accommodation for out-of-town guests (if providing).",
+                    "Apply for statutory marriage license (observe notice period)."
+                ]
+            },
+            {
+                category: "3-1 Month Before",
+                items: [
+                    "Mail out wedding invitations (6-8 weeks before).",
+                    "Finalize menu with caterer(s).",
+                    "Confirm details with all vendors.",
+                    "Have hair and makeup trials.",
+                    "Purchase wedding accessories (shoes, jewelry, veil, cufflinks).",
+                    "Purchase gifts for wedding party and parents.",
+                    "Write vows (if applicable).",
+                    "Plan seating arrangements.",
+                    "Finalize wedding day timelines for all events.",
+                    "Buy or write engagement letter(s)."
+                ]
+            },
+            {
+                category: "1 Month - 1 Week Before",
+                items: [
+                    "Track RSVPs and follow up with non-responders.",
+                    "Give final guest count to caterer/venue.",
+                    "Have final attire fittings for couple and wedding party.",
+                    "Confirm Eru Iyawo items are complete and packaged.",
+                    "Prepare cash envelopes for traditional fees.",
+                    "Confirm honeymoon bookings.",
+                    "Pack for honeymoon.",
+                    "Pick up wedding rings.",
+                    "Assemble bridal emergency kit.",
+                    "Meet with MC/Alagas to finalize program flow.",
+                    "Delegate day-of tasks to reliable individuals or coordinator.",
+                    "Arrange for collection of sprayed money."
+                ]
+            },
+            {
+                category: "1 Week Before",
+                items: [
+                    "Confirm arrival times with all vendors.",
+                    "Provide final song lists to DJ/Band.",
+                    "Have final beauty treatments (mani/pedi).",
+                    "Deliver items to venue if allowed (favors, decor elements).",
+                    "Rest and relax as much as possible."
+                ]
+            },
+            {
+                category: "Day Before",
+                items: [
+                    "Reconfirm key vendors and delegated tasks.",
+                    "Lay out all attire and accessories.",
+                    "Attend rehearsal and rehearsal dinner (if applicable).",
+                    "Get a good night's sleep.",
+                    "Hand over engagement letter to assistant/family member."
+                ]
+            },
+            {
+                category: "Wedding Day(s)",
+                items: [
+                    "Have a good breakfast.",
+                    "Stick to the timeline for getting ready.",
+                    "Ensure elders/families are ready for any pre-ceremony deliberations.",
+                    "Arrive at venues on time.",
+                    "Enjoy every moment!"
+                ]
+            },
+            {
+                category: "Post-Wedding",
+                items: [
+                    "Finalize payments to any outstanding vendors.",
+                    "Send out thank you notes/messages (within 3 months).",
+                    "Return any rented items.",
+                    "Arrange for cleaning and preservation of wedding attire.",
+                    "Follow up on official marriage certificate.",
+                    "Manage and share photos/videos.",
+                    "Legal name change process (if applicable)."
+                ]
+            }
+        ];
+
+        function populateChecklist() {
+            const container = document.getElementById('weddingChecklistContainer');
+            container.innerHTML = ''; 
+            checklistData.forEach((categoryObj, catIndex) => {
+                const categoryTitle = document.createElement('h4');
+                categoryTitle.className = 'text-lg font-semibold mt-4 text-teal-700';
+                categoryTitle.textContent = categoryObj.category;
+                container.appendChild(categoryTitle);
+
+                const ul = document.createElement('ul');
+                ul.className = 'list-none pl-0 space-y-1';
+                categoryObj.items.forEach((itemText, itemIndex) => {
+                    const li = document.createElement('li');
+                    li.className = 'checklist-item flex items-center';
+                    const checkboxId = `chk-${catIndex}-${itemIndex}`;
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = checkboxId;
+                    checkbox.className = 'mr-2 h-4 w-4 text-amber-600 border-gray-300 rounded focus:ring-amber-500';
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = checkboxId;
+                    label.textContent = itemText;
+                    label.className = 'text-neutral-700';
+                    
+                    li.appendChild(checkbox);
+                    li.appendChild(label);
+                    ul.appendChild(li);
+                });
+                container.appendChild(ul);
+            });
+        }
+
+        const budgetData = [
+            { category: "PRE-WEDDING EVENTS", subCategory: "Introduction Ceremony Venue", range: "50,000 - 200,000" },
+            { category: "PRE-WEDDING EVENTS", subCategory: "Introduction Food & Drinks", range: "100,000 - 500,000" },
+            { category: "PRE-WEDDING EVENTS", subCategory: "Introduction Initial Gifts", range: "50,000 - 150,000" },
+            { category: "PRE-WEDDING EVENTS", subCategory: "Pre-Wedding Photoshoot", range: "100,000 - 300,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Venue Rental", range: "200,000 - 2,500,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Eru Iyawo (Gifts)", range: "500,000 - 2,000,000+" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Cash Payments (Traditional Fees)", range: "100,000 - 500,000+" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Alaga Iduro & Ijoko", range: "200,000 - 700,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Couple's Traditional Attire", range: "350,000 - 1,700,000+" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Catering (Traditional)", range: "300,000 - 3,000,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Drinks (Traditional)", range: "200,000 - 1,000,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Decoration", range: "150,000 - 1,500,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Engagement Cake", range: "30,000 - 300,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Photography & Videography (Engagement)", range: "200,000 - 1,500,000" },
+            { category: "TRADITIONAL ENGAGEMENT (IGBEYAWO)", subCategory: "Traditional Entertainment", range: "80,000 - 450,000" },
+            { category: "STATUTORY/COURT MARRIAGE", subCategory: "Registry Fees & Attire", range: "40,000 - 150,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Venue Rental", range: "300,000 - 3,000,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Bride's Gown & Accessories", range: "150,000 - 2,000,000+" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Groom's Suit/Tux & Accessories", range: "100,000 - 700,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Catering (Continental/Mix)", range: "500,000 - 5,000,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Drinks (Incl. Alcohol)", range: "300,000 - 2,000,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Wedding Cake", range: "50,000 - 500,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Decoration", range: "200,000 - 2,500,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Entertainment (MC, DJ/Band)", range: "250,000 - 1,500,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Invitations & Stationery", range: "30,000 - 300,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Hair & Makeup", range: "100,000 - 500,000" },
+            { category: "WHITE WEDDING/NIKKAH & RECEPTION", subCategory: "Wedding Rings", range: "100,000 - 1,000,000+" },
+            { category: "MISCELLANEOUS", subCategory: "Wedding Planner Fees", range: "100,000 - 1,000,000+" },
+            { category: "MISCELLANEOUS", subCategory: "Security", range: "50,000 - 300,000" },
+            { category: "MISCELLANEOUS", subCategory: "Transportation", range: "50,000 - 500,000" },
+            { category: "MISCELLANEOUS", subCategory: "Souvenirs/Favors", range: "50,000 - 300,000" },
+            { category: "MISCELLANEOUS", subCategory: "Honeymoon", range: "Variable" },
+            { category: "MISCELLANEOUS", subCategory: "Contingency (10-15%)", range: "Variable" }
+        ];
+
+        function populateBudget() {
+            const tableBody = document.getElementById('budgetTableBody');
+            tableBody.innerHTML = '';
+            budgetData.forEach(item => {
+                const row = tableBody.insertRow();
+                row.insertCell().textContent = item.category;
+                row.insertCell().textContent = item.subCategory;
+                row.insertCell().textContent = item.range;
+            });
+
+            // Aggregate data for pie chart (using midpoint of ranges for estimation, or a fixed low estimate for simplicity)
+            const aggregatedBudget = {
+                "Pre-Wedding": 200000 + 300000 + 100000 + 200000, // Sum of mid/low estimates
+                "Traditional Engagement": 1000000 + 1000000 + 300000 + 450000 + 1000000 + 1500000 + 600000 + 800000 + 150000 + 800000 + 200000,
+                "Statutory Marriage": 100000,
+                "White Wedding/Reception": 1500000 + 1000000 + 400000 + 2500000 + 1000000 + 250000 + 1300000 + 800000 + 150000 + 300000 + 500000,
+                "Miscellaneous (excl. contingency/honeymoon)": 500000 + 150000 + 250000 + 150000
+            };
+
+            const ctx = document.getElementById('budgetPieChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(aggregatedBudget),
+                    datasets: [{
+                        label: 'Estimated Budget Distribution (₦)',
+                        data: Object.values(aggregatedBudget),
+                        backgroundColor: [
+                            '#fbbf24', // amber-400
+                            '#f59e0b', // amber-500
+                            '#d97706', // amber-600
+                            '#b45309', // amber-700
+                            '#0d9488'  // teal-600
+                        ],
+                        borderColor: '#fffbeb', // amber-50
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(context.parsed);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const vendorQuestionsData = [
+            {
+                vendor: "General (For All Vendors)",
+                questions: [
+                    "Are you available on our wedding date(s)?",
+                    "How long have you been in business? How many Yoruba weddings in Lagos have you handled?",
+                    "Can we see a portfolio of your work, specifically from Yoruba traditional weddings?",
+                    "Can you provide references from past clients (preferably from Yoruba weddings)?",
+                    "What are your packages and pricing? What is included/excluded? Are there any hidden fees?",
+                    "What is your payment schedule? Deposit amount? Cancellation/refund policy?",
+                    "Do you have liability insurance?",
+                    "What is your backup plan in case of emergency/illness?",
+                    "Have you worked at our chosen venue(s) before?",
+                    "When will we receive a written contract?"
+                ]
+            },
+            {
+                vendor: "Venue",
+                questions: [
+                    "What is the total capacity for seated guests (engagement & reception)?",
+                    "What dates are available? What are the rental fees and what do they cover (hours, spaces)?",
+                    "What are your policies on external vendors (catering, decor, etc.)? Is there a preferred vendor list?",
+                    "Are there restrictions on decor (e.g., nailing, candles)?",
+                    "What are the parking arrangements? Is there security?",
+                    "What is the power backup situation (generator capacity, fuel arrangements - crucial for Lagos)?",
+                    "Are there changing rooms available for the couple and wedding party?"
+                ]
+            },
+            {
+                vendor: "Caterer (Yoruba Traditional & Continental Focus)",
+                questions: [
+                    "Can you provide a sample menu for Yoruba traditional dishes (Amala, Ewedu, Gbegiri, Jollof, Ofada, Pounded Yam, various soups, small chops) and continental options?",
+                    "Do you offer food tastings? How many people can attend?",
+                    "How do you handle dietary restrictions and allergies?",
+                    "What are your serving style options (buffet, plated, family style)? What do you recommend for a large Yoruba wedding?",
+                    "What is the cost per head? What does this include (staff, tableware, setup, cleanup, waste disposal)?",
+                    "How do you ensure food quality and safety for a large number of guests in Lagos weather?",
+                    "Can you cater for vendor meals?"
+                ]
+            },
+            {
+                vendor: "Attire Designer/Tailor (Aso Oke, Agbada, Bridal)",
+                questions: [
+                    "What is your experience with designing/tailoring Aso Oke for couples, Agbada ensembles, or bridal gowns?",
+                    "Can you source authentic Aso Oke? What types/qualities do you work with?",
+                    "What is your measurement process? Do you offer remote measurement guidance (e.g., video call)?",
+                    "What is the lead time for creating custom attire? How many fittings are included?",
+                    "What is the cost structure? Do you accept client's own fabric, and how does that affect pricing?"
+                ]
+            },
+            {
+                vendor: "Alaga Iduro/Ijoko",
+                questions: [
+                    "How familiar are you with our specific family's (if any) or general Lagos Yoruba engagement traditions?",
+                    "How would you describe your style (e.g., humorous, strictly traditional, modern blend)?",
+                    "How do you engage the audience and manage the flow of the ceremony?",
+                    "How do you coordinate with talking drummers and other vendors?",
+                    "What are your fees? What services are included (e.g., pre-wedding consultation, Eru Iyawo guidance)?",
+                    "Can you handle both families if we opt for a single Alaga?"
+                ]
+            },
+            {
+                vendor: "Photographer/Videographer",
+                questions: [
+                    "What is your primary photography/videography style (e.g., photojournalistic, cinematic, traditional)?",
+                    "How will you capture the unique cultural elements of our Yoruba wedding?",
+                    "How many shooters will be present? What equipment do you use?",
+                    "What are the deliverables (number of edited photos, album type, video length, format)?",
+                    "What is your turnaround time for photos and videos?",
+                    "Do your packages include pre-wedding shoots or coverage of multiple events (Introduction, Engagement, Reception)?"
+                ]
+            },
+            {
+                vendor: "MC (Reception) / DJ / Live Band",
+                questions: [
+                    "(MC) How do you keep guests entertained and the program on schedule for a Lagos wedding?",
+                    "(DJ/Band) What is your music library/repertoire like? Can you play a mix of traditional Yoruba music, Afrobeat, and contemporary hits?",
+                    "How do you handle song requests? Can we provide a must-play/do-not-play list?",
+                    "What equipment do you provide? Do you require anything from the venue?",
+                    "How do you encourage a shy crowd to dance?"
+                ]
+            },
+             {
+                vendor: "Decorator",
+                questions: [
+                    "Can you show us examples of Yoruba traditional wedding decor you've done?",
+                    "How do you incorporate cultural symbols and our chosen color scheme?",
+                    "What are your package options? Can you work within our budget?",
+                    "Do you do site visits? What are your setup and teardown procedures and timelines?"
+                ]
+            },
+            {
+                vendor: "Cake Baker",
+                questions: [
+                    "Can you design a cake that reflects Yoruba culture for the engagement (e.g., talking drum, calabash)?",
+                    "What are your flavor options? Can we have a tasting?",
+                    "What is your pricing structure (per slice, per tier)? Does it include delivery and setup?"
+                ]
+            },
+            {
+                vendor: "Traditional Entertainers (Drummers, Chanters, Dancers)",
+                questions: [
+                    "What is your experience performing at Yoruba weddings in Lagos?",
+                    "What is your repertoire? How long do you typically perform?",
+                    "What are your costume/attire options?",
+                    "Do you have specific space or technical requirements (e.g., sound amplification for drummers)?"
+                ]
+            },
+            {
+                vendor: "Souvenir Provider",
+                questions: [
+                    "What types of wedding favors do you offer that are practical and well-received?",
+                    "Can favors be customized or personalized (e.g., packaging)?",
+                    "What are your bulk pricing options and minimum order quantities?",
+                    "What is the lead time for ordering and delivery?"
+                ]
+            },
+            {
+                vendor: "Security",
+                questions: [
+                    "What is your experience providing security for large weddings in Lagos?",
+                    "How many guards do you recommend for our guest count and venue(s)?",
+                    "What services are included (e.g., access control, crowd management, VIP escort)?",
+                    "Will guards be uniformed or in plainclothes? What are your emergency protocols?"
+                ]
+            },
+            {
+                vendor: "Transportation",
+                questions: [
+                    "What types of vehicles are in your fleet (luxury cars for couple, buses/vans for groups)?",
+                    "Are your vehicles and chauffeurs available for our wedding dates and required durations?",
+                    "What is your pricing (hourly, per trip, package)? Are chauffeurs, fuel, and tolls included?",
+                    "What are your contingency plans for vehicle breakdowns or traffic delays in Lagos?"
+                ]
+            }
+        ];
+
+        function populateVendorQuestions() {
+            const container = document.getElementById('vendorQuestionsContainer');
+            container.innerHTML = '';
+            vendorQuestionsData.forEach(item => {
+                const div = document.createElement('div');
+                
+                const title = document.createElement('h4');
+                title.className = 'expandable-title font-semibold text-md text-teal-700';
+                title.textContent = item.vendor;
+                const arrow = document.createElement('span');
+                arrow.textContent = '▼';
+                title.appendChild(arrow);
+                title.onclick = function() { toggleExpandable(this); };
+                
+                const content = document.createElement('div');
+                content.className = 'expandable-content';
+                const ul = document.createElement('ul');
+                ul.className = 'list-disc pl-5 space-y-1 text-sm';
+                item.questions.forEach(q => {
+                    const li = document.createElement('li');
+                    li.textContent = q;
+                    ul.appendChild(li);
+                });
+                content.appendChild(ul);
+                
+                div.appendChild(title);
+                div.appendChild(content);
+                container.appendChild(div);
+            });
+        }
+
+    </script>
+</body>
+</html>
+
