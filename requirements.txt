@@ -1,0 +1,8 @@
+# For making HTTP requests to fetch web content
+requests
+# For parsing HTML and extracting text
+beautifulsoup4
+# High-performance parser for BeautifulSoup
+lxml
+# For accessing the OpenAI API
+openai

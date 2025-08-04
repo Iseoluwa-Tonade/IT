@@ -1,0 +1,13 @@
+{
+  "course_title": "Introduction to Python",
+  "levels": {
+    "beginner": {
+      "1_what_is_python": ["https://www.python.org/doc/essays/blurb/"],
+      "2_python_syntax": ["https://www.w3schools.com/python/python_syntax.asp"]
+    },
+    "intermediate": {
+      "1_python_classes": ["https://docs.python.org/3/tutorial/classes.html"],
+      "2_python_data_model": ["https://docs.python.org/3/reference/datamodel.html"]
+    }
+  }
+}
