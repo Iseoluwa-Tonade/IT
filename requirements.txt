@@ -1,3 +1,4 @@
+# --- Application Dependencies ---
 # For making HTTP requests to fetch web content
 requests
 # For parsing HTML and extracting text
@@ -6,3 +7,8 @@ beautifulsoup4
 lxml
 # For accessing the OpenAI API
 openai
+# For advanced web page content extraction
+trafilatura
+
+# --- Testing Dependencies ---
+pytest

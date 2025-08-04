@@ -3,7 +3,7 @@ import os
 import argparse
 from content_generator import generate_notes_for_topic
 from quiz_generator import generate_quiz_for_topic
-from grader import grade_quiz
+from grader import run_interactive_quiz_session
 
 def load_curriculum(file_path):
     """Loads the curriculum from a JSON file."""
@@ -17,16 +17,18 @@ def load_curriculum(file_path):
         print(f"Error: Could not decode JSON from {file_path}")
         return None
 
-def run_generation():
+def run_generation(curriculum_path):
     """
-    Orchestrates the course generation process (notes and quizzes).
+    Orchestrates the course generation process using a specific curriculum file.
+
+    Args:
+        curriculum_path (str): The path to the curriculum JSON file.
     """
     print("Starting AI Course Generator...")
-    script_dir = os.path.dirname(__file__)
-    curriculum_path = os.path.join(script_dir, '..', 'curriculum', 'curriculum.json')
 
     curriculum_data = load_curriculum(curriculum_path)
     if not curriculum_data:
+        print(f"Failed to load curriculum from {curriculum_path}. Aborting.")
         return
 
     course_title = curriculum_data.get("course_title", "Untitled Course")
@@ -41,21 +43,6 @@ def run_generation():
                 generate_quiz_for_topic(notes_filepath, level, topic)
     print("\nCourse generation process completed.")
 
-def run_grading(user_answers_path):
-    """
-    Orchestrates the quiz grading process.
-    """
-    if not user_answers_path.endswith("_quiz.txt"):
-        print("ERROR: The user answers file must be a quiz file, ending in '_quiz.txt'")
-        print("This is needed to locate the corresponding answer key.")
-        return
-
-    # Infer the answer key path from the user answers path
-    answer_key_path = user_answers_path.replace("_quiz.txt", "_answers.txt")
-
-    grade_quiz(user_answers_path, answer_key_path)
-
-
 def main():
     """
     Main function to parse command-line arguments and run the application.
@@ -63,29 +50,29 @@ def main():
     parser = argparse.ArgumentParser(description="AI Course Generator: A tool to generate and grade courses.")
     subparsers = parser.add_subparsers(dest="command", required=True, help="Available commands")
 
-    # Sub-parser for the "generate" command
-    parser_generate = subparsers.add_parser("generate", help="Generate course notes and quizzes from the curriculum.")
-
-    # Sub-parser for the "grade" command
-    parser_grade = subparsers.add_parser("grade", help="Grade a quiz.")
-    parser_grade.add_argument(
-        "user_answers_path",
+    # --- Generate Command ---
+    parser_generate = subparsers.add_parser("generate", help="Generate course notes and quizzes from a curriculum file.")
+    parser_generate.add_argument(
+        "-c", "--curriculum",
         type=str,
-        help="The file path to the user's completed quiz answers (e.g., 'courses/.../topic_quiz.txt')."
+        default=os.path.join('curriculum', 'curriculum.json'),
+        help="Path to the curriculum JSON file. Defaults to 'curriculum/curriculum.json'."
+    )
+
+    # --- Grade Command ---
+    parser_grade = subparsers.add_parser("grade", help="Start an interactive quiz session.")
+    parser_grade.add_argument(
+        "quiz_filepath",
+        type=str,
+        help="The file path to the quiz you want to take (e.g., 'courses/.../topic_quiz.txt')."
     )
 
     args = parser.parse_args()
 
     if args.command == "generate":
-        run_generation()
+        run_generation(args.curriculum)
     elif args.command == "grade":
-        # To make it easier for the user, we assume they will provide the quiz file path.
-        # We will then need to guide them to create an answer file based on that.
-        # For now, we will just call the grader.
-        # A better implementation would be to have the grader take user input interactively.
-        print("NOTE: The grader expects a file with one answer per line.")
-        print("The answers should correspond to the questions in the quiz file.\n")
-        run_grading(args.user_answers_path)
+        run_interactive_quiz_session(args.quiz_filepath)
 
 if __name__ == "__main__":
     main()

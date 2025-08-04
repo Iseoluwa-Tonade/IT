@@ -1,68 +1,114 @@
 import os
+import re
 
-def grade_quiz(user_answers_path, answer_key_path):
+def run_interactive_quiz_session(quiz_filepath):
     """
-    Grades a user's quiz answers against an answer key.
+    Conducts an interactive quiz session with the user.
 
     Args:
-        user_answers_path (str): The path to the file with the user's answers.
-        answer_key_path (str): The path to the file with the correct answers.
+        quiz_filepath (str): The path to the quiz file.
     """
-    print(f"--- Grading Quiz ---")
-    print(f"User Answers: {user_answers_path}")
-    print(f"Answer Key: {answer_key_path}")
+    print(f"--- Starting Interactive Quiz ---")
+    print(f"Loading quiz: {quiz_filepath}\n")
 
+    # Infer the answer key path
+    answer_key_path = quiz_filepath.replace("_quiz.txt", "_answers.txt")
+
+    # Read the quiz questions and the answer key
     try:
-        with open(user_answers_path, 'r', encoding='utf-8') as f:
-            user_answers = f.readlines()
+        with open(quiz_filepath, 'r', encoding='utf-8') as f:
+            quiz_lines = f.readlines()
     except FileNotFoundError:
-        print(f"\nERROR: User answers file not found at '{user_answers_path}'")
+        print(f"ERROR: Quiz file not found at '{quiz_filepath}'")
         return
 
     try:
         with open(answer_key_path, 'r', encoding='utf-8') as f:
-            correct_answers = f.readlines()
+            answer_key_lines = f.readlines()
     except FileNotFoundError:
-        print(f"\nERROR: Answer key file not found at '{answer_key_path}'")
+        print(f"ERROR: Answer key file not found at '{answer_key_path}'")
+        print("Please ensure it is in the same directory as the quiz file.")
         return
 
-    # Basic validation
-    if not user_answers or not correct_answers:
-        print("\nERROR: One or both files are empty. Cannot grade.")
-        return
-
+    # --- Parse the Answer Key ---
+    correct_answers = []
     # Skip header in answer key if it exists
-    if correct_answers[0].startswith("---"):
-        correct_answers = correct_answers[2:] # Skip header and blank line
+    if answer_key_lines and answer_key_lines[0].startswith("---"):
+        answer_key_lines = answer_key_lines[2:]
 
+    for line in answer_key_lines:
+        line = line.strip()
+        if not line:
+            continue
+        # Answer format is "1. The Answer". We extract "The Answer".
+        match = re.match(r'\d+\.\s*(.*)', line)
+        if match:
+            correct_answers.append(match.group(1).strip())
+
+    # --- Parse the Quiz File and Run the Session ---
     score = 0
-    total_questions = len(correct_answers)
+    question_index = -1
 
-    print("\n--- Results ---")
-    for i in range(total_questions):
-        # Clean up both answers for comparison
-        user_answer = user_answers[i].strip() if i < len(user_answers) else ""
-        correct_answer = correct_answers[i].strip()
+    current_question_text = ""
+    for line in quiz_lines:
+        line = line.strip()
+        if not line:
+            continue
 
-        # The correct answer is in the format "1. The Answer". We want "The Answer".
-        correct_answer_text = '. '.join(correct_answer.split('. ')[1:])
+        # Check if the line is a question (e.g., "1. What is Python?")
+        match = re.match(r'(\d+)\.\s*(.*)', line)
+        if match:
+            # If we were processing a previous question, ask it now
+            if current_question_text:
+                # This part is tricky because we don't have the options yet.
+                # A better parsing approach is needed. Let's re-think.
+                pass
 
-        # The user's answer might be just "The Answer" or "1. The Answer"
-        user_answer_text = '. '.join(user_answer.split('. ')[1:]) if '.' in user_answer else user_answer
+    # Let's try a simpler parsing strategy.
+    # We assume a block: Question, followed by options, then a blank line.
 
-        is_correct = user_answer_text.lower() == correct_answer_text.lower()
+    questions = []
+    current_question = None
+    for line in quiz_lines:
+        line = line.strip()
+        if re.match(r'\d+\.\s*', line): # Starts with "1. ", "2. ", etc.
+            if current_question:
+                questions.append(current_question)
+            current_question = {"question": line, "options": []}
+        elif line.startswith('-') and current_question:
+            current_question["options"].append(line)
+    if current_question:
+        questions.append(current_question)
 
-        if is_correct:
+    if not questions:
+        print("ERROR: Could not parse any questions from the quiz file.")
+        return
+
+    if len(questions) != len(correct_answers):
+        print("WARNING: The number of questions and answers don't match. Grading may be inaccurate.")
+
+    for i, q_data in enumerate(questions):
+        print(q_data["question"])
+        for opt in q_data["options"]:
+            print(f"  {opt}")
+
+        user_answer = input("Your answer: ").strip()
+
+        correct_answer = correct_answers[i] if i < len(correct_answers) else None
+
+        if correct_answer and user_answer.lower() == correct_answer.lower():
             score += 1
-            print(f"Question {i+1}: Correct! :)")
+            print("Correct!\n")
+        elif correct_answer:
+            print(f"Incorrect. The correct answer was: {correct_answer}\n")
         else:
-            print(f"Question {i+1}: Incorrect. :(")
-            print(f"  > Your answer:    '{user_answer_text}'")
-            print(f"  > Correct answer: '{correct_answer_text}'")
+            print("Could not find a correct answer for this question.\n")
 
+    total_questions = len(correct_answers)
     if total_questions > 0:
         percentage = (score / total_questions) * 100
-        print("\n--- Final Score ---")
-        print(f"{score} out of {total_questions} correct ({percentage:.2f}%)")
+        print("\n--- Quiz Complete ---")
+        print(f"Your final score is {score} out of {total_questions} ({percentage:.2f}%)")
     else:
-        print("\nNo questions found in the answer key to grade.")
+        print("\n--- Quiz Complete ---")
+        print("No questions were graded.")

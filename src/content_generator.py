@@ -1,19 +1,10 @@
 import os
-import requests
-from bs4 import BeautifulSoup
+import trafilatura
 from openai import OpenAI
 
 def synthesize_notes_with_openai(raw_text, level, topic):
     """
     Uses the OpenAI API to synthesize raw text into structured notes.
-
-    Args:
-        raw_text (str): The raw text scraped from websites.
-        level (str): The target learning level (e.g., 'beginner').
-        topic (str): The topic of the notes.
-
-    Returns:
-        str: The synthesized notes, or the original raw text if an error occurs.
     """
     print("  > Synthesizing notes with OpenAI...")
     api_key = os.environ.get("OPENAI_API_KEY")
@@ -29,7 +20,7 @@ def synthesize_notes_with_openai(raw_text, level, topic):
     user_prompt = f"""
     Please generate notes for a '{level}' learner on the topic of '{topic}'.
 
-    Here is the raw text scraped from one or more websites. It may be noisy and contain irrelevant information like navigation links, ads, or footers. Please clean it up and synthesize the core information into high-quality notes.
+    Here is the raw text scraped from one or more websites. It has been pre-processed to extract the main content, but may still contain some noise. Please synthesize the core information into high-quality notes.
 
     --- RAW TEXT ---
     {raw_text}
@@ -68,18 +59,24 @@ def generate_notes_for_topic(course_title, level, topic, urls):
         return None
 
     all_content = ""
-    headers = {'User-Agent': 'AI-Course-Generator/1.0'}
-
     for url in urls:
-        print(f"  > Fetching content from {url}")
+        print(f"  > Fetching and extracting content from {url}")
         try:
-            response = requests.get(url, headers=headers, timeout=15)
-            response.raise_for_status()
-            soup = BeautifulSoup(response.content, 'lxml')
-            text = soup.get_text(separator='\n', strip=True)
-            all_content += f"--- Content from {url} ---\n\n{text}\n\n"
-        except requests.exceptions.RequestException as e:
-            error_message = f"  > Error fetching {url}: {e}\n"
+            # Download the page first
+            downloaded = trafilatura.fetch_url(url)
+            if downloaded is None:
+                print(f"  > Failed to download content from {url}")
+                continue
+
+            # Then extract the main content
+            text = trafilatura.extract(downloaded, include_comments=False, include_tables=False)
+            if text:
+                all_content += f"--- Content from {url} ---\n\n{text}\n\n"
+            else:
+                print(f"  > Could not extract main content from {url}")
+
+        except Exception as e:
+            error_message = f"  > Error processing {url}: {e}\n"
             print(error_message)
             all_content += error_message
 
